@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>2048 Surge</title>
+    <!-- YouTube Playables SDK MUST be loaded before any other script -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <script type="module" src="./assets/index-BbD3n6aH.js"></script>
+    <link rel="stylesheet" href="./assets/style-BIZ-Vd7F.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell" aria-live="polite">
+      <div class="game-layout">
+        <header class="hud-panel">
+          <div class="brand-row">
+            <div class="logo-block">
+              <h1 class="game-title">2048 <span class="brand-surge">SURGE</span></h1>
+              <p id="subtitle-text" class="game-subtitle">Chain combos, charge Surge &amp; reach 2048!</p>
+            </div>
+            <div class="score-group">
+              <div id="blitz-timer-box" class="score-box timer-box hidden">
+                <span class="score-label timer-label">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8" />
+                    <path d="M12 9v4l2.5 2.5M9 2h6" stroke-linecap="round" />
+                  </svg>
+                  BLITZ
+                </span>
+                <div class="score-value-wrap">
+                  <span id="blitz-timer-value" class="score-value">2:00</span>
+                  <div id="blitz-bonus-container" class="score-add-container"></div>
+                </div>
+              </div>
+              <div class="score-box">
+                <span id="score-label" class="score-label">SCORE</span>
+                <div class="score-value-wrap">
+                  <span id="score-value" class="score-value">0</span>
+                  <div id="score-add-container" class="score-add-container"></div>
+                </div>
+              </div>
+              <div class="score-box">
+                <span id="best-label" class="score-label">BEST</span>
+                <span id="best-value" class="score-value">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="mode-selector" role="group" aria-label="Game mode">
+              <button id="btn-mode-surge" type="button" class="pill-btn active" data-mode="surge">Surge</button>
+              <button id="btn-mode-blitz" type="button" class="pill-btn" data-mode="blitz">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                  <circle cx="12" cy="13" r="8" />
+                  <path d="M12 9v4l2 2M9 2h6" stroke-linecap="round" />
+                </svg>
+                <span id="mode-blitz-label">Blitz</span>
+              </button>
+              <button id="btn-mode-classic4" type="button" class="pill-btn" data-mode="classic4">4×4</button>
+              <button id="btn-mode-classic5" type="button" class="pill-btn" data-mode="classic5">5×5</button>
+            </div>
+
+            <div class="action-buttons">
+              <button id="btn-badges" type="button" class="secondary-btn badges-btn" aria-label="Achievements">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4ZM12 16v4M8 20h8" />
+                </svg>
+                <span id="badges-count" class="badge">0/6</span>
+              </button>
+              <button id="btn-theme" type="button" class="icon-btn" aria-label="Switch theme" title="Theme">
+                <svg id="theme-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+              </button>
+              <button id="btn-undo" type="button" class="secondary-btn" disabled>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 14L4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                </svg>
+                <span id="undo-label" class="btn-label-hide-xs">Undo</span>
+                <span id="undo-badge" class="badge">3</span>
+              </button>
+              <button id="btn-new-game" type="button" class="primary-btn">New</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="board-stage">
+          <div id="board-wrapper" class="board-wrapper" tabindex="0" role="application" aria-label="2048 Surge board">
+            <div id="grid-bg" class="grid-bg"></div>
+            <div id="tile-layer" class="tile-layer"></div>
+            <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+            <!-- Win / Game Over / Time Up / Confirm New Game Overlay -->
+            <div id="board-overlay" class="board-overlay hidden" role="dialog" aria-modal="true">
+              <div class="overlay-card">
+                <h2 id="overlay-title" class="overlay-title">Game Over!</h2>
+                <p id="overlay-desc" class="overlay-desc"></p>
+                <div class="overlay-actions">
+                  <button id="btn-overlay-secondary" type="button" class="secondary-btn hidden">Keep Going</button>
+                  <button id="btn-overlay-primary" type="button" class="primary-btn">Try Again</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Achievements / Badges Overlay -->
+            <div id="badges-overlay" class="board-overlay hidden" role="dialog" aria-modal="true">
+              <div class="overlay-card badges-card">
+                <h2 id="badges-title" class="overlay-title">Achievements</h2>
+                <div id="badges-grid" class="badges-grid"></div>
+                <div class="overlay-actions">
+                  <button id="btn-badges-close" type="button" class="primary-btn">Close</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pause Overlay triggered by YouTube Host onPause -->
+            <div id="pause-overlay" class="board-overlay pause-mask hidden">
+              <div class="overlay-card">
+                <h2 id="pause-title" class="overlay-title">Paused</h2>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <section id="surge-dock" class="surge-dock" aria-label="Tactical skills">
+          <div class="energy-strip">
+            <span id="energy-label" class="energy-label">SURGE</span>
+            <div class="energy-track">
+              <div id="energy-bar-fill" class="energy-fill" style="width: 0%"></div>
+            </div>
+            <span id="energy-value" class="energy-value">0/100</span>
+            <span id="combo-pill" class="combo-pill hidden">COMBO ×2</span>
+          </div>
+
+          <div id="skill-prompt-bar" class="skill-prompt-bar hidden">
+            <span id="skill-prompt-text" class="skill-prompt-text"></span>
+            <button id="btn-skill-cancel" type="button" class="skill-cancel-btn">Cancel</button>
+          </div>
+
+          <div class="skills-row">
+            <button id="btn-skill-zap" type="button" class="skill-btn" data-skill="zap" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span id="skill-zap-label" class="skill-name">Zap</span>
+              <span class="skill-cost">40</span>
+            </button>
+            <button id="btn-skill-swap" type="button" class="skill-btn" data-skill="swap" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
+              </svg>
+              <span id="skill-swap-label" class="skill-name">Swap</span>
+              <span class="skill-cost">50</span>
+            </button>
+            <button id="btn-skill-boost" type="button" class="skill-btn" data-skill="boost" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+              <span id="skill-boost-label" class="skill-name">Boost</span>
+              <span class="skill-cost">60</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </body>
+</html>
